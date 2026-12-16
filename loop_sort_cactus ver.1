@@ -1,0 +1,61 @@
+def loop_sort_cactus(target_x, target_y, ground_size):
+	#先去目标点(左下)
+	utils.move_to(target_x, target_y)
+
+	#我管你这那的，先loop起来
+	while True:
+		#定义北东南西方向取值为0123，且预设方向为向东(俯视向右)
+		dirs = [North, East, South, West]
+		current_idx = 1
+		#右为当前方向取值+1，并对4取模以防大于3
+		#right_idx = (current_idx + 1) % 4
+		#左
+		#left_idx = (current_idx - 1) % 4
+		#倒车
+		#back_idx = (current_idx + 2) % 4
+
+		#标记是否排序，先默认为还没
+		sorted = False
+		
+		#定义相对坐标x,y 取值为绝对坐标减起始目标点
+		x = get_pos_x() - target_x
+		y = get_pos_y() - target_y
+		
+		#纵横向都未排序时，loop
+		while not sorted:
+			#如果不是仙人掌，种仙人掌
+			if get_entity_type() != Entities.Cactus:
+				utils.common_plant(Entities.Cactus)
+			#进入循环时，转换为已排序
+			sorted = True
+			#脚下的仙人掌尺寸
+			current = measure()
+			#指定方向的隔壁仙人掌尺寸
+			neighbor = measure(dirs[current_idx])
+			#当前x坐标还在范围内时
+			if x < ground_size:
+				#检测东侧的仙人掌
+				if measure(East) != None and measure(East) < measure():
+					swap(East)
+					#只要进行了调换，就意味着排序还没好
+					sorted = False
+				#西侧，但检测较大
+				if measure(West) != None and measure() < measure(West):
+					swap(West)
+					sorted = False
+				#北小南大
+				if measure(North) != None and measure(North) < measure():
+					swap(North)
+					sorted = False
+				if measure(South) != None and measure() < measure(South):
+					swap(South)
+					sorted = False
+
+			#排序后开始移动，先判断是否在受限范围的末端
+			if x == ground_size-1 and y == ground_size-1:
+				#如果在，折返
+				utils.move_to(target_x, target_y)
+			else:
+				#如果不在，使用受限的贪吃蛇式行走
+				utils.limited_S_walk(target_x, target_y, ground_size)
+		#排序如果完成，则返回起始点收割
