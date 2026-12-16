@@ -1,0 +1,59 @@
+import utils
+import drones
+
+#定义一个常规loop
+def loop_common():
+	#我管你这那的，loop起来
+	#步数归零
+	steps = 0
+	while True:
+		#行走之前先执行格内操作
+		#能收菜就先收
+		if can_harvest ():
+			#南瓜和仙人掌不在这一步的操作执行之内
+			if get_entity_type() != Entities.Pumpkin and get_entity_type() != Entities.Cactus:
+				harvest()
+		#判断格子里是否有东西，如果没有就开始按列种菜
+		#先耕地
+		if get_ground_type() == Grounds.Grassland:
+			till()
+		#跳过右下角12*12
+		if get_pos_x()>11 or get_pos_y()>11:
+			#跳过左上角12*12
+			if get_pos_x()<20 or get_pos_y()<20:
+				#奇数列的奇数行种树
+				if get_pos_x()%2 == get_pos_y()%2 and get_pos_x()%2 == 0:
+					plant(Entities.Tree)
+				#偶数列的偶数行种向日葵
+				if get_pos_x()%2 == get_pos_y()%2 and get_pos_x()%2 == 1:
+					plant(Entities.Sunflower)
+				#奇数列的偶数格种草
+				if get_pos_x()%2 != get_pos_y()%2 and get_pos_x()%2 == 0:
+					plant(Entities.Grass)
+				#奇数列的偶数格种胡萝卜
+				if get_pos_x()%2 != get_pos_y()%2 and get_pos_x()%2 == 1:
+					plant(Entities.Carrot)
+		#记得浇水
+		utils.auto_watering()
+		#处理完格内操作后开始贪吃蛇行走
+		utils.S_walk()
+		#计步器，每32步tap一下
+		steps = steps+1
+		if steps == 32:
+			steps = 0
+			tap()
+		#每格tap一下，通常禁用
+		#tap()
+
+#回退到(0,0)
+utils.go_back()
+#生成新无人机，执行南瓜检测loop
+spawn_drone(drones.loop_pumpkins,12)
+for i in range(30):
+	spawn_drone(loop_common)
+	do_a_flip()
+	do_a_flip()
+	do_a_flip()
+	do_a_flip()
+	do_a_flip()
+loop_common()
