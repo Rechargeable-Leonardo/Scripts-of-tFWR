@@ -1,0 +1,71 @@
+import utils
+import drones
+
+#定义一个常规loop
+def loop_common():
+	#步数归零
+	steps = 0
+	#记录南瓜id
+	pumpkin_id1 = 0
+	pumpkin_id2 = 0
+	pumpkin_id3 = 0
+	pumpkin_id4 = 0
+	#我管你这那的，loop起来
+	while True:
+		#行走之前先执行格内操作
+		utils.plant_common()
+		#对四个角的6/6南瓜分别进行单独判断
+		if get_pos_x() < 6 or get_pos_x() > 25:
+			if get_entity_type() != Entities.Pumpkin:
+				if can_harvest():
+					harvest()
+			if get_entity_type() == Entities.Pumpkin:
+				if get_pos_y() == 
+		#记得浇水
+		utils.auto_watering()
+		#处理完格内操作后，判断是否在奇数列的非顶部格子(需要注意，由于坐标起点格为0,0，因此奇偶是相反的)
+		if get_pos_x() %2 == 0 and get_pos_y() != get_world_size()-1:
+			move(North)
+			#走完一步之后立刻进入下一次循环，不要连续走
+			continue
+		#在奇数列顶端时，向右走
+		elif get_pos_x() %2 == 0 and get_pos_y() == get_world_size()-1:
+			move(East)
+			continue
+		#偶数列以此类推，但判断底端并向左走
+		if get_pos_x() %2 == 1 and get_pos_y() != 0:
+			move(South)
+			continue
+		elif get_pos_x() %2 == 1 and get_pos_y() == 0:
+			move(West)
+			continue
+
+		#计步器，每128步tap一下
+		steps = steps+1
+		if steps == 128:
+			steps = 0
+			tap()
+		#每格tap一下，通常禁用
+		#tap()
+
+#回退到(0,0)
+utils.go_back()
+#每一列执行一次，最后一列单独执行
+while True:
+	if get_pos_x() < get_world_size()-1:
+		#先召唤无人机
+		spawn_drone(loop_common)
+		#右移2格
+		move(East)
+		if get_pos_x() == get_world_size()-1:
+			spawn_drone(loop_common)
+			break
+		move(East)
+	else:
+		spawn_drone(loop_common)
+		break
+#然后主无人机开始进行仙人掌排序
+while True:
+	drones.loop_sort_cactus(20,20,12)
+	#while True:
+		#do_a_flip()
