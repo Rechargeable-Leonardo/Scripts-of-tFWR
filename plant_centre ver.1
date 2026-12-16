@@ -1,0 +1,18 @@
+def plant_centre():
+	#先耕地
+	if get_ground_type() != Grounds.Soil:
+		till()
+	#能收菜就先收菜，这个流程不收仙人掌
+	if can_harvest() and get_entity_type() != Entities.Cactus:
+		harvest()
+	#判断格子里是否有东西(烂南瓜=没有东西)，如果没有就开始按列种菜
+	if get_entity_type() != None:
+		#如果是中心12*12(10,10到21,21)，那么种仙人掌
+		if (get_pos_x()<22 and get_pos_y()<22) and (get_pos_x()>9 and get_pos_y()>9):
+			plant(Entities.Cactus)
+		#坐标奇偶性质不同时，种树
+		elif get_pos_x()%2 != get_pos_y()%2:
+			plant(Entities.Tree)
+		#相同时，种胡萝卜
+		elif get_pos_x()%2 == get_pos_y()%2:
+			plant(Entities.Carrot)
